@@ -3,6 +3,7 @@ package modules
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -205,6 +206,32 @@ func ariaTotals(items []ariaItem) (int64, int64, int64, []string, error) {
 	return total, complete, speed, files, nil
 }
 
+// Magnets often stall in peer metadata; a cached .torrent starts at once.
+func fetchTorrentFile(ctx context.Context, magnet string) ([]byte, bool) {
+	u, err := url.Parse(magnet)
+	if err != nil {
+		return nil, false
+	}
+	hash := strings.TrimPrefix(u.Query().Get("xt"), "urn:btih:")
+	if len(hash) != 40 {
+		return nil, false
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://itorrents.org/torrent/"+strings.ToUpper(hash)+".torrent", nil)
+	if err != nil {
+		return nil, false
+	}
+	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+	if err != nil {
+		return nil, false
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 5<<20))
+	if err != nil || resp.StatusCode != http.StatusOK || len(data) == 0 || data[0] != 'd' {
+		return nil, false
+	}
+	return data, true
+}
+
 func runAriaDownload(ctx context.Context, uri, dir string, progress func([]ariaItem)) ([]string, error) {
 	binary, err := exec.LookPath("aria2c")
 	if err != nil {
@@ -289,7 +316,13 @@ func runAriaDownload(ctx context.Context, uri, dir string, progress func([]ariaI
 		}
 	}
 	var gid string
-	if err = rpc.call(ctx, "addUri", []any{[]string{uri}, map[string]string{"dir": dir, "seed-time": "0"}}, &gid); err != nil {
+	options := map[string]string{"dir": dir, "seed-time": "0"}
+	if torrent, ok := fetchTorrentFile(ctx, uri); ok {
+		err = rpc.call(ctx, "addTorrent", []any{base64.StdEncoding.EncodeToString(torrent), []string{}, options}, &gid)
+	} else {
+		err = rpc.call(ctx, "addUri", []any{[]string{uri}, options}, &gid)
+	}
+	if err != nil {
 		return nil, err
 	}
 	ticker := time.NewTicker(time.Second)
