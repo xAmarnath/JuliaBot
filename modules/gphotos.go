@@ -171,10 +171,10 @@ func UclHandle(m *tg.NewMessage) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Uploaded %s (%s) in <code>%s</code>\n", transferCaption(name), HumanBytes(uint64(max(0, r.File.Size))), time.Since(start).Round(time.Second))
 	if base := gpPublicBase(); base != "" {
-		fmt.Fprintf(&b, "\n<b>Stream / download link</b> (does not expire):\n%s", gpLink(base, key, name))
+		fmt.Fprintf(&b, "\n<a href=\"%s\">Stream / Download</a> (permanent)", gpLink(base, key, name))
 	}
 	if direct, _, derr := c.GetDownloadURL(ctx, key); derr == nil && direct != "" {
-		fmt.Fprintf(&b, "\n\n<b>Direct Google link</b> (expires after a few hours):\n%s", html.EscapeString(direct))
+		fmt.Fprintf(&b, "\n<a href=\"%s\">Direct Google link</a> (expires in a few hours)", html.EscapeString(direct))
 	}
 	return view.Finish("Completed", "Uploaded to Google Photos", b.String())
 }
