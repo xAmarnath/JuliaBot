@@ -13,10 +13,13 @@
 - `MONGODB_DATABASE`: MongoDB database name; defaults to `Main_Database`. Database names cannot contain spaces.
 - `USER_SESSION`: Optional gogram user string session for file transfers. The main client always uses `BOT_TOKEN`.
 - `UPLOAD_SPLIT_SIZE`: Optional maximum upload part size, such as `1900MiB` or `3GiB`.
+- `GP_AUTH_DATA`: Google Photos credential used by `/ucl`; keep it as a secret config var.
+- `GP_PUBLIC_URL`: Public base URL of the web dyno, used to build the permanent `/gp/...` stream links; falls back to `HEROKU_APP_NAME`.
+- `GP_PROXY`: Optional proxy URL for Google Photos requests.
 
 ### File commands
 
-Only the owner and `AUTH_USERS` can use `/ul`, `/ldl`, `/ariadl`, and `/mirror`.
+Only the owner and `AUTH_USERS` can use `/ul`, `/ldl`, `/ariadl`, `/mirror`, and `/ucl`.
 
 - `/ldl`: Reply to a Telegram file, or provide a `t.me` message link.
 - `/ul filename [--doc] [-s] [--split 1900MiB]`: Upload a file. Files above the active account's Telegram limit are split automatically. `--split` overrides `UPLOAD_SPLIT_SIZE`; parts never exceed the account limit. Splitting reads file sections directly without creating extra local copies.

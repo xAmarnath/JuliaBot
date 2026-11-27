@@ -3,6 +3,7 @@ module main
 go 1.25.0
 
 require (
+	github.com/cenkalti/backoff/v4 v4.3.0
 	github.com/fogleman/gg v1.3.0
 	github.com/joho/godotenv v1.5.1
 	github.com/makiuchi-d/gozxing v0.1.1
@@ -14,6 +15,7 @@ require (
 	golang.org/x/image v0.33.0
 	golang.org/x/net v0.56.0
 	golang.org/x/text v0.40.0
+	google.golang.org/protobuf v1.36.6
 )
 
 require (

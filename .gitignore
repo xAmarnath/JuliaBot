@@ -74,3 +74,5 @@ __pycache__/
 modules/extras/tmp/
 tmp/twemoji-svg/
 .code-review-graph/
+
+!internal/disguise/wrapper.mp4

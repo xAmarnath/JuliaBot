@@ -182,6 +182,8 @@ func startHealthServer(ctx context.Context) func() {
 		}
 		_, _ = io.WriteString(w, "JuliaBot is running.\n")
 	})
+	mux.HandleFunc("GET /gp/{key}/{name}", modules.GPServe)
+	mux.HandleFunc("HEAD /gp/{key}/{name}", modules.GPServe)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		if !ready.Load() {
 			http.Error(w, "starting", http.StatusServiceUnavailable)
