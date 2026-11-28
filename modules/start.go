@@ -22,10 +22,17 @@ func StartHandle(m *tg.NewMessage) error {
 	if fn, ok := StartPayloads[strings.TrimSpace(m.Args())]; ok {
 		return fn(m)
 	}
-	greeting := "✨ <b>Hello there!</b> ✨\n\n"
-	greeting += "I'm <b>Julia</b>, your friendly bot companion! 🤖💙\n\n"
+	greeting := "<b>Hello there!</b>\n\n"
+	greeting += "I'm <b>Julia</b>, your friendly bot companion.\n\n"
+	greeting += "<b>Julia Premium</b> - $10 per month. Unlocks:\n"
+	greeting += " • Uploads beyond the standard size limit\n"
+	greeting += " • Priority queue for <code>/ariadl</code> and <code>/mirror</code>\n"
+	greeting += " • <code>/ucl</code> Google Photos streaming links\n"
+	greeting += " • Full IMDb cinema browser with similar titles\n"
+	greeting += " • Larger 2048 boards in the arcade\n"
 
-	m.Reply(greeting)
+	kb := tg.NewKeyboard().AddRow(tg.Button.URL("Subscribe to Premium ($10/month)", "https://cryptomus.com")).Build()
+	m.Reply(greeting, &tg.SendOptions{ParseMode: tg.HTML, ReplyMarkup: kb})
 	m.React("❤")
 	return nil
 }
