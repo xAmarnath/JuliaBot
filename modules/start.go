@@ -24,14 +24,19 @@ func StartHandle(m *tg.NewMessage) error {
 	}
 	greeting := "<b>Hello there!</b>\n\n"
 	greeting += "I'm <b>Julia</b>, your friendly bot companion.\n\n"
-	greeting += "<b>Julia Premium</b> - $10 per month. Unlocks:\n"
+	greeting += "<b>Julia Premium</b> - $10/month, $58/year or $100 lifetime. Unlocks:\n"
 	greeting += " • Uploads beyond the standard size limit\n"
 	greeting += " • Priority queue for <code>/ariadl</code> and <code>/mirror</code>\n"
 	greeting += " • <code>/ucl</code> Google Photos streaming links\n"
 	greeting += " • Full IMDb cinema browser with similar titles\n"
 	greeting += " • Larger 2048 boards in the arcade\n"
 
-	kb := tg.NewKeyboard().AddRow(tg.Button.URL("Subscribe to Premium ($10/month)", "https://cryptomus.com")).Build()
+	const payURL = "https://cryptomus.com"
+	kb := tg.NewKeyboard().
+		AddRow(tg.Button.URL("Subscribe Monthly - $10", payURL)).
+		AddRow(tg.Button.URL("Subscribe Yearly - $58", payURL)).
+		AddRow(tg.Button.URL("Buy Lifetime - $100", payURL)).
+		Build()
 	m.Reply(greeting, &tg.SendOptions{ParseMode: tg.HTML, ReplyMarkup: kb})
 	m.React("❤")
 	return nil
