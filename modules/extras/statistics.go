@@ -5,13 +5,10 @@ import (
 	"time"
 )
 
-// StartStatistics starts one writer for both counters. Call the returned stop
+// StartStatistics starts the chat statistics writer. Call the returned stop
 // function after stopping updates and before closing the database.
 func StartStatistics() func() {
-	return startStatisticsFlusher(30*time.Second, func() {
-		chatStatsFlush()
-		userPerfFlushAll()
-	})
+	return startStatisticsFlusher(30*time.Second, chatStatsFlush)
 }
 
 func startStatisticsFlusher(interval time.Duration, flush func()) func() {
